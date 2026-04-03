@@ -41,7 +41,6 @@ export default function RecommendationPage() {
 
   useEffect(() => {
     async function load() {
-      // Try Supabase first (for logged-in users with saved records)
       const { data: row } = await supabase
         .from("recommendations")
         .select("*")
@@ -51,7 +50,6 @@ export default function RecommendationPage() {
       if (row) {
         setData(row as RecommendationData);
       } else {
-        // Fallback: check sessionStorage for non-logged-in users
         const cached = sessionStorage.getItem(`rec_${id}`);
         if (cached) {
           setData(JSON.parse(cached) as RecommendationData);
@@ -66,8 +64,8 @@ export default function RecommendationPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <svg className="animate-spin text-accent" xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" viewBox="0 0 24 24">
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <svg className="animate-spin text-white/20" xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 24 24">
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
         </svg>
@@ -77,60 +75,65 @@ export default function RecommendationPage() {
 
   if (error || !data) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
-        <p className="text-muted">{error ?? "결과를 불러올 수 없습니다"}</p>
-        <button onClick={() => router.push("/")} className="text-accent hover:underline text-sm">
-          홈으로 돌아가기
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+        <p className="mono text-white/20" style={{ fontSize: "11px" }}>{error ?? "결과를 불러올 수 없습니다"}</p>
+        <button onClick={() => router.push("/")} className="mono text-white/40 hover:text-white/70 transition-colors" style={{ fontSize: "10px", letterSpacing: "0.3em" }}>
+          ← BACK TO HOME
         </button>
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      {/* Input movies row */}
-      <div className="mb-6">
-        <p className="text-xs text-muted uppercase tracking-wider mb-3">선택한 영화</p>
+    <div className="w-[92vw] mx-auto pb-20 animate-slide-up">
+      {/* Input movies */}
+      <div className="mb-10">
+        <p className="mono text-white/20 mb-4" style={{ fontSize: "9px", letterSpacing: "0.4em" }}>— BASED ON</p>
         <div className="flex flex-wrap gap-2">
           {data.input_movies.map((m) => (
-            <div key={m.tmdb_id} className="flex items-center gap-2 bg-card rounded-lg px-3 py-1.5 border border-border">
+            <div key={m.tmdb_id} className="flex items-center gap-2 glass rounded-xl px-3 py-2">
               {m.poster_path && (
                 <Image
                   src={tmdbImageUrl(m.poster_path, "w92")}
                   alt={m.title}
-                  width={20}
-                  height={30}
+                  width={18}
+                  height={27}
                   className="rounded object-cover"
                   unoptimized
                 />
               )}
-              <span className="text-sm font-medium">{m.title}</span>
+              <span className="text-white/60 text-xs font-light" style={{ fontFamily: "var(--font-inter)" }}>
+                {m.title}
+              </span>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Taste summary */}
-      <div className="bg-accent/10 border border-accent/20 rounded-2xl px-5 py-4 mb-8">
-        <p className="text-xs text-accent font-semibold uppercase tracking-wider mb-1">AI 취향 분석</p>
-        <p className="text-sm leading-relaxed">{data.taste_summary}</p>
+      {/* Taste summary hero */}
+      <div className="glass rounded-[2rem] px-8 py-10 mb-12 text-center">
+        <p className="mono text-white/20 mb-4" style={{ fontSize: "9px", letterSpacing: "0.5em" }}>
+          AI TASTE ANALYSIS
+        </p>
+        <p className="serif silver-text" style={{ fontSize: "clamp(24px, 4vw, 52px)" }}>
+          {data.taste_summary}
+        </p>
       </div>
 
-      {/* Recommendation list */}
-      <h2 className="text-lg font-bold mb-4">추천 영화</h2>
-      <div className="flex flex-col gap-4">
-        {data.result_movies.map((movie, i) => (
-          <RecommendationCard key={movie.tmdb_id ?? movie.title} movie={movie} index={i} />
-        ))}
+      {/* Results */}
+      <div className="mb-8">
+        <p className="mono text-white/20 mb-6" style={{ fontSize: "9px", letterSpacing: "0.4em" }}>— RECOMMENDATIONS</p>
+        <div className="flex flex-col gap-4">
+          {data.result_movies.map((movie, i) => (
+            <RecommendationCard key={movie.tmdb_id ?? movie.title} movie={movie} index={i} />
+          ))}
+        </div>
       </div>
 
-      {/* Back button */}
-      <div className="mt-8 text-center">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-sm text-accent hover:underline"
-        >
-          ← 다시 추천받기
+      {/* Back */}
+      <div className="text-center pt-4">
+        <Link href="/" className="mono text-white/20 hover:text-white/50 transition-colors" style={{ fontSize: "10px", letterSpacing: "0.4em" }}>
+          ← NEW SEARCH
         </Link>
       </div>
     </div>

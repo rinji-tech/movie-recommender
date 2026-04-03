@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { TMDBMovie } from "@/lib/tmdb";
-import { tmdbImageUrl } from "@/lib/tmdb";
+import { TMDBMovie, tmdbImageUrl } from "@/lib/tmdb";
 import Image from "next/image";
 
 interface Props {
@@ -20,11 +19,7 @@ export default function MovieSearch({ onSelect, selectedIds }: Props) {
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (!query.trim()) {
-      setResults([]);
-      setOpen(false);
-      return;
-    }
+    if (!query.trim()) { setResults([]); setOpen(false); return; }
     debounceRef.current = setTimeout(async () => {
       setLoading(true);
       try {
@@ -32,17 +27,13 @@ export default function MovieSearch({ onSelect, selectedIds }: Props) {
         const data = await res.json();
         setResults(data.results ?? []);
         setOpen(true);
-      } finally {
-        setLoading(false);
-      }
+      } finally { setLoading(false); }
     }, 300);
   }, [query]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) setOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -56,23 +47,29 @@ export default function MovieSearch({ onSelect, selectedIds }: Props) {
   }
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-lg">
-      <div className="flex items-center gap-2 bg-card border border-border rounded-xl px-4 h-12 focus-within:border-accent transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted flex-shrink-0"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <div ref={containerRef} className="relative w-full max-w-xl">
+      <div className="glass rounded-2xl flex items-center gap-3 px-5 h-14">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-white/20 flex-shrink-0">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
         <input
           type="text"
-          placeholder="영화 제목으로 검색..."
+          placeholder="Search films..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="flex-1 bg-transparent outline-none text-sm placeholder:text-muted"
+          className="flex-1 bg-transparent outline-none text-white/70 text-sm font-light placeholder:text-white/20"
+          style={{ fontFamily: "var(--font-inter)" }}
         />
         {loading && (
-          <svg className="animate-spin text-muted" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/></svg>
+          <svg className="animate-spin text-white/20" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+          </svg>
         )}
       </div>
 
       {open && results.length > 0 && (
-        <div className="absolute top-full mt-1 w-full bg-card border border-border rounded-xl shadow-lg overflow-hidden z-50">
+        <div className="absolute top-full mt-2 w-full glass rounded-2xl overflow-hidden z-50">
           {results.map((movie) => {
             const alreadySelected = selectedIds.has(movie.id);
             return (
@@ -80,28 +77,28 @@ export default function MovieSearch({ onSelect, selectedIds }: Props) {
                 key={movie.id}
                 onClick={() => !alreadySelected && handleSelect(movie)}
                 disabled={alreadySelected}
-                className={`flex items-center gap-3 w-full px-4 py-2.5 text-left transition-colors ${
-                  alreadySelected
-                    ? "opacity-40 cursor-not-allowed"
-                    : "hover:bg-card-hover"
+                className={`flex items-center gap-3 w-full px-4 py-3 text-left transition-all ${
+                  alreadySelected ? "opacity-30 cursor-not-allowed" : "hover:bg-white/5"
                 }`}
               >
                 <Image
                   src={tmdbImageUrl(movie.poster_path, "w92")}
                   alt={movie.title}
-                  width={32}
-                  height={48}
+                  width={28}
+                  height={42}
                   className="rounded object-cover flex-shrink-0"
                   unoptimized
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{movie.title}</p>
-                  <p className="text-xs text-muted">
-                    {movie.release_date?.slice(0, 4)} · ⭐ {movie.vote_average?.toFixed(1)}
+                  <p className="text-white/70 text-sm font-light truncate" style={{ fontFamily: "var(--font-inter)" }}>
+                    {movie.title}
+                  </p>
+                  <p className="mono text-white/25 mt-0.5" style={{ fontSize: "9px" }}>
+                    {movie.release_date?.slice(0, 4)} · ★ {movie.vote_average?.toFixed(1)}
                   </p>
                 </div>
                 {alreadySelected && (
-                  <span className="text-xs text-accent flex-shrink-0">선택됨</span>
+                  <span className="mono text-white/30" style={{ fontSize: "9px" }}>SELECTED</span>
                 )}
               </button>
             );
