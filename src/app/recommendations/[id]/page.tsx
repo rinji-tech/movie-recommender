@@ -115,7 +115,7 @@ export default function RecommendationPage() {
         <p className="mono text-white/20 mb-4" style={{ fontSize: "9px", letterSpacing: "0.5em" }}>
           AI TASTE ANALYSIS
         </p>
-        <p className="serif silver-text" style={{ fontSize: "clamp(24px, 4vw, 52px)" }}>
+        <p className="text-white text-lg sm:text-xl leading-relaxed font-light" style={{ fontFamily: "var(--font-inter)" }}>
           {data.taste_summary}
         </p>
       </div>

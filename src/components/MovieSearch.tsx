@@ -47,7 +47,7 @@ export default function MovieSearch({ onSelect, selectedIds }: Props) {
   }
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-xl">
+    <div ref={containerRef} className="relative w-full max-w-xl" style={{ zIndex: 100 }}>
       <div className="glass rounded-2xl flex items-center gap-3 px-5 h-14">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-white/20 flex-shrink-0">
           <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -69,7 +69,7 @@ export default function MovieSearch({ onSelect, selectedIds }: Props) {
       </div>
 
       {open && results.length > 0 && (
-        <div className="absolute top-full mt-2 w-full glass rounded-2xl overflow-hidden z-50">
+        <div className="absolute top-full mt-2 w-full rounded-2xl overflow-hidden border border-white/10" style={{ zIndex: 200, background: "#111111", backdropFilter: "blur(24px)" }}>
           {results.map((movie) => {
             const alreadySelected = selectedIds.has(movie.id);
             return (

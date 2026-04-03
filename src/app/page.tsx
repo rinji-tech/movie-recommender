@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TMDBMovie } from "@/lib/tmdb";
+import { supabase } from "@/lib/supabase";
 import MovieCard from "@/components/MovieCard";
 import MovieSearch from "@/components/MovieSearch";
 import SelectedMovies from "@/components/SelectedMovies";
@@ -36,9 +37,16 @@ export default function HomePage() {
     setLoading(true);
     setError(null);
     try {
+      // Get auth token if logged in
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.access_token) {
+        headers["Authorization"] = `Bearer ${session.access_token}`;
+      }
+
       const res = await fetch("/api/recommend", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ movieIds: selected.map((m) => m.id) }),
       });
       if (!res.ok) {
@@ -84,7 +92,7 @@ export default function HomePage() {
       </div>
 
       {/* Search */}
-      <div className="flex justify-center mb-12 animate-slide-up-delay-2">
+      <div className="flex justify-center mb-12 animate-slide-up-delay-2 relative" style={{ zIndex: 100 }}>
         <MovieSearch onSelect={handleSelect} selectedIds={selectedIds} />
       </div>
 
