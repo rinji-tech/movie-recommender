@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { tmdbFetch, TMDBMovieDetail, TMDBSearchResult, TMDBWatchProviders, tmdbImageUrl } from "@/lib/tmdb";
 import { getRecommendations } from "@/lib/gemini";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@supabase/supabase-js";
+
+// Server-side Supabase client with service role for public writes
+function getServerSupabase() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+}
 
 export async function POST(req: NextRequest) {
   const { movieIds } = await req.json();
@@ -48,45 +56,50 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "AI 추천 생성에 실패했습니다" }, { status: 500 });
   }
 
-  // 3. Search TMDB for recommended movies + get streaming providers
+  // 3. Search TMDB for recommended movies + get providers (flatrate + rent + buy)
   const resultMovies = await Promise.all(
     geminiResult.recommendations.map(async (rec) => {
-      let tmdbId: number | null = null;
-      let posterPath: string | null = null;
-      let rating = 0;
-      let genres: string[] = [];
-
       try {
         const search = await tmdbFetch<TMDBSearchResult>("/search/movie", { query: rec.title });
         const top = search.results[0];
         if (top) {
-          tmdbId = top.id;
-          posterPath = top.poster_path;
-          rating = top.vote_average;
+          const [providerData, detail] = await Promise.all([
+            tmdbFetch<TMDBWatchProviders>(`/movie/${top.id}/watch/providers`),
+            tmdbFetch<TMDBMovieDetail>(`/movie/${top.id}`),
+          ]);
 
-          // Get streaming providers
-          const providerData = await tmdbFetch<TMDBWatchProviders>(`/movie/${top.id}/watch/providers`);
           const kr = providerData.results?.KR;
-          const flatrate = kr?.flatrate ?? [];
-          const providers = flatrate.map((p) => ({
+          const link = kr?.link ?? null;
+
+          // Combine flatrate + rent + buy
+          const flatrate = (kr?.flatrate ?? []).map((p) => ({
             name: p.provider_name,
             logo_url: tmdbImageUrl(p.logo_path, "w45"),
-            link: kr?.link ?? null,
+            link,
+            type: "streaming" as const,
+          }));
+          const rent = (kr?.rent ?? []).map((p) => ({
+            name: p.provider_name,
+            logo_url: tmdbImageUrl(p.logo_path, "w45"),
+            link,
+            type: "rent" as const,
+          }));
+          const buy = (kr?.buy ?? []).map((p) => ({
+            name: p.provider_name,
+            logo_url: tmdbImageUrl(p.logo_path, "w45"),
+            link,
+            type: "buy" as const,
           }));
 
-          // Get genres
-          const detail = await tmdbFetch<TMDBMovieDetail>(`/movie/${top.id}`);
-          genres = detail.genres?.map((g) => g.name) ?? [];
-
           return {
-            tmdb_id: tmdbId,
+            tmdb_id: top.id,
             title: rec.title,
-            poster_path: posterPath,
+            poster_path: top.poster_path,
             reason: rec.reason,
             keywords: rec.keywords,
-            rating,
-            genres,
-            providers,
+            rating: top.vote_average,
+            genres: detail.genres?.map((g) => g.name) ?? [],
+            providers: [...flatrate, ...rent, ...buy],
           };
         }
       } catch (e) {
@@ -106,29 +119,24 @@ export async function POST(req: NextRequest) {
     })
   );
 
-  // 4. Save to Supabase if user is logged in
-  const authHeader = req.headers.get("authorization");
-  const token = authHeader?.replace("Bearer ", "");
+  // 4. Save to Supabase (no login required)
+  const sb = getServerSupabase();
   let savedId = crypto.randomUUID();
 
-  if (token) {
-    const { data: { user } } = await supabase.auth.getUser(token);
-    if (user) {
-      const { data, error } = await supabase
-        .from("recommendations")
-        .insert({
-          user_id: user.id,
-          input_movies: inputMovies,
-          result_movies: resultMovies,
-          taste_summary: geminiResult.taste_summary,
-        })
-        .select("id")
-        .single();
+  const { data, error } = await sb
+    .from("recommendations")
+    .insert({
+      input_movies: inputMovies,
+      result_movies: resultMovies,
+      taste_summary: geminiResult.taste_summary,
+    })
+    .select("id")
+    .single();
 
-      if (!error && data) {
-        savedId = data.id;
-      }
-    }
+  if (!error && data) {
+    savedId = data.id;
+  } else {
+    console.error("Supabase save error:", error);
   }
 
   return NextResponse.json({

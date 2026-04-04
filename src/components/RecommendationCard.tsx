@@ -6,6 +6,7 @@ interface Provider {
   name: string;
   logo_url: string;
   link: string | null;
+  type: "streaming" | "rent" | "buy";
 }
 
 interface ResultMovie {
