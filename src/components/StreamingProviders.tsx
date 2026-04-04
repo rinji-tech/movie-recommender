@@ -22,8 +22,8 @@ function platformUrl(providerName: string, title: string, fallback: string | nul
   const q = encodeURIComponent(title);
   const name = providerName.toLowerCase();
 
-  if (name.includes("netflix")) return `https://www.netflix.com/search?q=${q}`;
-  if (name.includes("disney")) return `https://www.disneyplus.com/ko-kr/search?q=${q}`;
+  if (name.includes("netflix")) return `https://www.netflix.com/kr/search?q=${q}`;
+  if (name.includes("disney")) return `https://www.disneyplus.com/search?q=${q}`;
   if (name.includes("watcha")) return `https://watcha.com/search?query=${q}`;
   if (name.includes("wavve")) return `https://www.wavve.com/search?searchWord=${q}`;
   if (name.includes("coupang")) return `https://www.coupangplay.com/search?keyword=${q}`;
@@ -42,11 +42,16 @@ export default function StreamingProviders({ providers, title }: Props) {
     return <p className="mono text-white/20" style={{ fontSize: "9px" }}>정보 없음</p>;
   }
 
+  // 글로벌 중복 제거: streaming > rent > buy 순으로 우선순위, 이미 추가된 이름은 하위 타입에서 제외
+  const seen = new Set<string>();
   const grouped: Record<string, Provider[]> = {};
-  for (const p of providers) {
-    if (!grouped[p.type]) grouped[p.type] = [];
-    if (!grouped[p.type].some((x) => x.name === p.name)) {
-      grouped[p.type].push(p);
+  for (const type of ["streaming", "rent", "buy"]) {
+    grouped[type] = [];
+    for (const p of providers.filter((x) => x.type === type)) {
+      if (!seen.has(p.name)) {
+        seen.add(p.name);
+        grouped[type].push(p);
+      }
     }
   }
 
