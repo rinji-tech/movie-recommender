@@ -9,6 +9,7 @@ interface Provider {
 
 interface Props {
   providers: Provider[];
+  title: string;
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -17,12 +18,30 @@ const TYPE_LABELS: Record<string, string> = {
   buy: "BUY",
 };
 
-export default function StreamingProviders({ providers }: Props) {
+function platformUrl(providerName: string, title: string, fallback: string | null): string {
+  const q = encodeURIComponent(title);
+  const name = providerName.toLowerCase();
+
+  if (name.includes("netflix")) return `https://www.netflix.com/search?q=${q}`;
+  if (name.includes("disney")) return `https://www.disneyplus.com/ko-kr/search?q=${q}`;
+  if (name.includes("watcha")) return `https://watcha.com/search?query=${q}`;
+  if (name.includes("wavve")) return `https://www.wavve.com/search?searchWord=${q}`;
+  if (name.includes("coupang")) return `https://www.coupangplay.com/search?keyword=${q}`;
+  if (name.includes("apple")) return `https://tv.apple.com/search?term=${q}`;
+  if (name.includes("google play") || name.includes("google")) return `https://play.google.com/store/search?q=${q}&c=movies`;
+  if (name.includes("amazon") || name.includes("prime")) return `https://www.amazon.com/s?k=${q}&i=instant-video`;
+  if (name.includes("youtube")) return `https://www.youtube.com/results?search_query=${q}`;
+  if (name.includes("naver") || name.includes("series")) return `https://serieson.naver.com/search?query=${q}`;
+  if (name.includes("laftel")) return `https://laftel.net/search?keyword=${q}`;
+
+  return fallback ?? `https://www.justwatch.com/kr/search?q=${q}`;
+}
+
+export default function StreamingProviders({ providers, title }: Props) {
   if (!providers || providers.length === 0) {
     return <p className="mono text-white/20" style={{ fontSize: "9px" }}>정보 없음</p>;
   }
 
-  // Group by type, deduplicate by name within each type
   const grouped: Record<string, Provider[]> = {};
   for (const p of providers) {
     if (!grouped[p.type]) grouped[p.type] = [];
@@ -43,24 +62,18 @@ export default function StreamingProviders({ providers }: Props) {
             <span className="mono text-white/20 flex-shrink-0" style={{ fontSize: "8px", letterSpacing: "0.2em" }}>
               {TYPE_LABELS[type]}
             </span>
-            {items.slice(0, 5).map((p) =>
-              p.link ? (
-                <a
-                  key={p.name}
-                  href={p.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={p.name}
-                  className="rounded-md overflow-hidden border border-white/10 hover:border-white/30 hover:scale-110 transition-all"
-                >
-                  <Image src={p.logo_url} alt={p.name} width={28} height={28} className="block" unoptimized />
-                </a>
-              ) : (
-                <span key={p.name} title={p.name} className="rounded-md overflow-hidden border border-white/10">
-                  <Image src={p.logo_url} alt={p.name} width={28} height={28} className="block" unoptimized />
-                </span>
-              )
-            )}
+            {items.slice(0, 5).map((p) => (
+              <a
+                key={p.name}
+                href={platformUrl(p.name, title, p.link)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={p.name}
+                className="rounded-md overflow-hidden border border-white/10 hover:border-white/30 hover:scale-110 transition-all"
+              >
+                <Image src={p.logo_url} alt={p.name} width={28} height={28} className="block" unoptimized />
+              </a>
+            ))}
           </div>
         );
       })}

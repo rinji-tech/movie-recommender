@@ -83,7 +83,7 @@ export default function RecommendationCard({ movie, index }: Props) {
         {/* Streaming */}
         <div>
           <p className="mono text-white/20 mb-2" style={{ fontSize: "9px", letterSpacing: "0.3em" }}>WHERE TO WATCH</p>
-          <StreamingProviders providers={movie.providers} />
+          <StreamingProviders providers={movie.providers} title={movie.title} />
         </div>
       </div>
     </div>
