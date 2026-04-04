@@ -95,7 +95,7 @@ export default function RecommendationPage() {
     <div className="w-[92vw] mx-auto pb-20 animate-slide-up">
       {/* Top bar: Back + Share */}
       <div className="flex items-center justify-between mb-10">
-        <Link href="/" className="mono text-white/20 hover:text-white/50 transition-colors" style={{ fontSize: "10px", letterSpacing: "0.4em" }}>
+        <Link href="/" className="mono text-white/60 hover:text-white transition-colors border border-white/20 hover:border-white/50 rounded-xl px-5 py-2.5" style={{ fontSize: "10px", letterSpacing: "0.3em" }}>
           ← NEW SEARCH
         </Link>
         <button
@@ -146,6 +146,51 @@ export default function RecommendationPage() {
           {data.taste_summary}
         </p>
       </div>
+
+      {/* Best deal summary */}
+      {(() => {
+        const streaming: string[] = [];
+        const rentOnly: string[] = [];
+        const buyOnly: string[] = [];
+        const noInfo: string[] = [];
+        for (const m of data.result_movies) {
+          if (m.providers.some((p) => p.type === "streaming")) streaming.push(m.title);
+          else if (m.providers.some((p) => p.type === "rent")) rentOnly.push(m.title);
+          else if (m.providers.some((p) => p.type === "buy")) buyOnly.push(m.title);
+          else noInfo.push(m.title);
+        }
+        return (
+          <div className="glass rounded-2xl px-6 py-5 mb-10">
+            <p className="mono text-white/20 mb-4" style={{ fontSize: "9px", letterSpacing: "0.4em" }}>— 가장 저렴하게 보는 법</p>
+            <div className="flex flex-col gap-3">
+              {streaming.length > 0 && (
+                <div className="flex gap-3 items-start">
+                  <span className="mono text-emerald-400/70 flex-shrink-0 mt-0.5" style={{ fontSize: "9px", letterSpacing: "0.2em" }}>구독 포함</span>
+                  <span className="text-white/50 text-xs font-light" style={{ fontFamily: "var(--font-inter)" }}>{streaming.join(", ")}</span>
+                </div>
+              )}
+              {rentOnly.length > 0 && (
+                <div className="flex gap-3 items-start">
+                  <span className="mono text-yellow-400/70 flex-shrink-0 mt-0.5" style={{ fontSize: "9px", letterSpacing: "0.2em" }}>대여 가능</span>
+                  <span className="text-white/50 text-xs font-light" style={{ fontFamily: "var(--font-inter)" }}>{rentOnly.join(", ")}</span>
+                </div>
+              )}
+              {buyOnly.length > 0 && (
+                <div className="flex gap-3 items-start">
+                  <span className="mono text-orange-400/70 flex-shrink-0 mt-0.5" style={{ fontSize: "9px", letterSpacing: "0.2em" }}>구매만 가능</span>
+                  <span className="text-white/50 text-xs font-light" style={{ fontFamily: "var(--font-inter)" }}>{buyOnly.join(", ")}</span>
+                </div>
+              )}
+              {noInfo.length > 0 && (
+                <div className="flex gap-3 items-start">
+                  <span className="mono text-white/20 flex-shrink-0 mt-0.5" style={{ fontSize: "9px", letterSpacing: "0.2em" }}>정보 없음</span>
+                  <span className="text-white/30 text-xs font-light" style={{ fontFamily: "var(--font-inter)" }}>{noInfo.join(", ")}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Results */}
       <div className="mb-8">
