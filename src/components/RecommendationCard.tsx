@@ -38,7 +38,7 @@ export default function RecommendationCard({ movie, index }: Props) {
       </div>
 
       {/* Poster */}
-      <div className="flex-shrink-0 w-20 h-30 relative rounded-xl overflow-hidden" style={{ height: "120px" }}>
+      <div className="flex-shrink-0 w-28 relative rounded-xl overflow-hidden" style={{ height: "168px" }}>
         <Image
           src={posterUrl}
           alt={movie.title}
