@@ -147,56 +147,11 @@ export default function RecommendationPage() {
         </p>
       </div>
 
-      {/* Best deal summary */}
-      {(() => {
-        const streaming: string[] = [];
-        const rentOnly: string[] = [];
-        const buyOnly: string[] = [];
-        const noInfo: string[] = [];
-        for (const m of data.result_movies) {
-          if (m.providers.some((p) => p.type === "streaming")) streaming.push(m.title);
-          else if (m.providers.some((p) => p.type === "rent")) rentOnly.push(m.title);
-          else if (m.providers.some((p) => p.type === "buy")) buyOnly.push(m.title);
-          else noInfo.push(m.title);
-        }
-        return (
-          <div className="glass rounded-2xl px-6 py-5 mb-10">
-            <p className="mono text-white/20 mb-4" style={{ fontSize: "9px", letterSpacing: "0.4em" }}>— 가장 저렴하게 보는 법</p>
-            <div className="flex flex-col gap-3">
-              {streaming.length > 0 && (
-                <div className="flex gap-3 items-start">
-                  <span className="mono text-emerald-400/70 flex-shrink-0 mt-0.5" style={{ fontSize: "9px", letterSpacing: "0.2em" }}>구독 포함</span>
-                  <span className="text-white/50 text-xs font-light" style={{ fontFamily: "var(--font-inter)" }}>{streaming.join(", ")}</span>
-                </div>
-              )}
-              {rentOnly.length > 0 && (
-                <div className="flex gap-3 items-start">
-                  <span className="mono text-yellow-400/70 flex-shrink-0 mt-0.5" style={{ fontSize: "9px", letterSpacing: "0.2em" }}>대여 가능</span>
-                  <span className="text-white/50 text-xs font-light" style={{ fontFamily: "var(--font-inter)" }}>{rentOnly.join(", ")}</span>
-                </div>
-              )}
-              {buyOnly.length > 0 && (
-                <div className="flex gap-3 items-start">
-                  <span className="mono text-orange-400/70 flex-shrink-0 mt-0.5" style={{ fontSize: "9px", letterSpacing: "0.2em" }}>구매만 가능</span>
-                  <span className="text-white/50 text-xs font-light" style={{ fontFamily: "var(--font-inter)" }}>{buyOnly.join(", ")}</span>
-                </div>
-              )}
-              {noInfo.length > 0 && (
-                <div className="flex gap-3 items-start">
-                  <span className="mono text-white/20 flex-shrink-0 mt-0.5" style={{ fontSize: "9px", letterSpacing: "0.2em" }}>정보 없음</span>
-                  <span className="text-white/30 text-xs font-light" style={{ fontFamily: "var(--font-inter)" }}>{noInfo.join(", ")}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        );
-      })()}
-
       {/* Results */}
       <div className="mb-8">
         <p className="mono text-white/20 mb-6" style={{ fontSize: "9px", letterSpacing: "0.4em" }}>— RECOMMENDATIONS</p>
         <div className="flex flex-col gap-4">
-          {data.result_movies.map((movie, i) => (
+          {data.result_movies.filter((m) => m.providers.length > 0).map((movie, i) => (
             <RecommendationCard key={movie.tmdb_id ?? movie.title} movie={movie} index={i} />
           ))}
         </div>
