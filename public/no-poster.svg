@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513" viewBox="0 0 342 513" fill="none">
+  <rect width="342" height="513" fill="#1a1a1a"/>
+  <rect x="1" y="1" width="340" height="511" rx="3" stroke="#333" stroke-width="1"/>
+  <text x="171" y="248" font-family="monospace" font-size="13" fill="#444" text-anchor="middle">NO</text>
+  <text x="171" y="268" font-family="monospace" font-size="13" fill="#444" text-anchor="middle">IMAGE</text>
+</svg>
