@@ -42,13 +42,24 @@ export default function StreamingProviders({ providers, title }: Props) {
     return <p className="mono text-white/20" style={{ fontSize: "9px" }}>정보 없음</p>;
   }
 
-  // 글로벌 중복 제거: streaming > rent > buy 순으로 우선순위, 이미 추가된 이름은 하위 타입에서 제외
-  const seen = new Set<string>();
+  // 스트리밍에 있는 플랫폼은 rent/buy에서 제외 (중복 방지)
+  // rent와 buy는 서로 중복 허용 (대여/구매는 별개)
+  const streamingNames = new Set<string>();
   const grouped: Record<string, Provider[]> = {};
-  for (const type of ["streaming", "rent", "buy"]) {
+
+  grouped["streaming"] = [];
+  for (const p of providers.filter((x) => x.type === "streaming")) {
+    if (!streamingNames.has(p.name)) {
+      streamingNames.add(p.name);
+      grouped["streaming"].push(p);
+    }
+  }
+
+  for (const type of ["rent", "buy"]) {
+    const seen = new Set<string>();
     grouped[type] = [];
     for (const p of providers.filter((x) => x.type === type)) {
-      if (!seen.has(p.name)) {
+      if (!streamingNames.has(p.name) && !seen.has(p.name)) {
         seen.add(p.name);
         grouped[type].push(p);
       }
