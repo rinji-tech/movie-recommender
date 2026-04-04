@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     overview: m.overview?.slice(0, 200) ?? "",
   }));
 
-  // 2. Get AI recommendations (retry once on parse failure)
+  // 2. Get AI recommendations (retry with delay on failure)
   let geminiResult;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -47,8 +47,9 @@ export async function POST(req: NextRequest) {
     } catch (e) {
       if (attempt === 1) {
         console.error("Gemini failed:", e);
-        return NextResponse.json({ error: "AI 추천 생성에 실패했습니다. 다시 시도해주세요." }, { status: 500 });
+        return NextResponse.json({ error: "AI 추천 생성에 실패했습니다. 잠시 후 다시 시도해주세요. (API 요청 한도 초과일 수 있습니다)" }, { status: 500 });
       }
+      await new Promise((r) => setTimeout(r, 3000));
     }
   }
 
@@ -93,7 +94,7 @@ export async function POST(req: NextRequest) {
 
           return {
             tmdb_id: top.id,
-            title: rec.title,
+            title: top.title || rec.title,
             poster_path: top.poster_path,
             reason: rec.reason,
             keywords: rec.keywords,

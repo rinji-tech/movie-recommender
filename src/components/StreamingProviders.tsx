@@ -42,15 +42,31 @@ export default function StreamingProviders({ providers, title }: Props) {
     return <p className="mono text-white/20" style={{ fontSize: "9px" }}>정보 없음</p>;
   }
 
-  // 스트리밍에 있는 플랫폼은 rent/buy에서 제외 (중복 방지)
-  // rent와 buy는 서로 중복 허용 (대여/구매는 별개)
-  const streamingNames = new Set<string>();
+  // 플랫폼 기본 이름 추출 (e.g. "Netflix basic with Ads" → "netflix")
+  function platformKey(name: string): string {
+    const n = name.toLowerCase();
+    if (n.includes("netflix")) return "netflix";
+    if (n.includes("disney")) return "disney";
+    if (n.includes("watcha")) return "watcha";
+    if (n.includes("wavve")) return "wavve";
+    if (n.includes("coupang")) return "coupang";
+    if (n.includes("apple")) return "apple";
+    if (n.includes("google play") || n.includes("google")) return "google";
+    if (n.includes("amazon") || n.includes("prime")) return "amazon";
+    if (n.includes("youtube")) return "youtube";
+    if (n.includes("laftel")) return "laftel";
+    return n;
+  }
+
+  // 스트리밍에 있는 플랫폼은 rent/buy에서 제외, rent↔buy는 허용
+  const streamingKeys = new Set<string>();
   const grouped: Record<string, Provider[]> = {};
 
   grouped["streaming"] = [];
   for (const p of providers.filter((x) => x.type === "streaming")) {
-    if (!streamingNames.has(p.name)) {
-      streamingNames.add(p.name);
+    const key = platformKey(p.name);
+    if (!streamingKeys.has(key)) {
+      streamingKeys.add(key);
       grouped["streaming"].push(p);
     }
   }
@@ -59,8 +75,9 @@ export default function StreamingProviders({ providers, title }: Props) {
     const seen = new Set<string>();
     grouped[type] = [];
     for (const p of providers.filter((x) => x.type === type)) {
-      if (!streamingNames.has(p.name) && !seen.has(p.name)) {
-        seen.add(p.name);
+      const key = platformKey(p.name);
+      if (!streamingKeys.has(key) && !seen.has(key)) {
+        seen.add(key);
         grouped[type].push(p);
       }
     }
